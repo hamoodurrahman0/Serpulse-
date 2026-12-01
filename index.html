@@ -275,5 +275,15 @@ document.getElementById('clearBtn').addEventListener('click', function() {
   message.textContent = 'Results cleared.';
 });
 </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SERPULSE_URL = 'https://uflgdjxxgewaxfrwnyxw.supabase.co';
+const SERPULSE_KEY = 'sb_publishable__23t2tWvnP6sMz1PXcbhpg_uT_9df1M';
+
+const serpulseClient = window.supabase.createClient(
+  SERPULSE_URL,
+  SERPULSE_KEY
+);
+</script>
 </body>
 </html>
