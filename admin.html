@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SerPulse Admin</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #080d18;
+      color: #f4f7ff;
+      font-family: Arial, sans-serif;
+    }
+    .panel {
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 24px;
+      background: #111a2b;
+      border: 1px solid #26334a;
+      border-radius: 14px;
+    }
+    h1 { color: #42a5ff; }
+    input, textarea, button {
+      width: 100%;
+      box-sizing: border-box;
+      margin: 9px 0;
+      padding: 13px;
+      border-radius: 8px;
+      border: 1px solid #34435d;
+      font-size: 16px;
+    }
+    input, textarea {
+      background: #080d18;
+      color: white;
+    }
+    textarea { min-height: 150px; }
+    button {
+      background: #287df0;
+      color: white;
+      border: 0;
+      font-weight: bold;
+    }
+    .secondary { background: #34435d; }
+    .status { color: #55d6a5; }
+    #adminPanel { display: none; }
+    label { display: block; margin: 12px 0; }
+    label input { width: auto; }
+  </style>
+</head>
+<body>
+
+  <div class="panel">
+    <h1>SerPulse Admin</h1>
+    <p>Login to manage your articles.</p>
+
+    <div id="loginPanel">
+      <input id="email" type="email" placeholder="Admin email">
+      <input id="password" type="password" placeholder="Password">
+      <button id="loginBtn">Login</button>
+    </div>
+
+    <div id="adminPanel">
+      <h2>Add New Article</h2>
+      <input id="title" type="text" placeholder="Article title">
+      <input id="slug" type="text" placeholder="Article slug">
+      <input id="image" type="url" placeholder="Image URL (optional)">
+      <textarea id="content" placeholder="Write your article here"></textarea>
+
+      <label>
+        <input id="published" type="checkbox">
+        Publish this article now
+      </label>
+
+      <button id="saveBtn">Save Article</button>
+      <button id="logoutBtn" class="secondary">Logout</button>
+    </div>
+
+    <p id="status" class="status"></p>
+  </div>
+
+  <script>
+    const SERPULSE_URL = 'https://uflgdjxxgewaxfrwnyxw.supabase.co';
+    const SERPULSE_KEY = 'sb_publishable__23t2tWvnP6sMz1PXcbhpg_uT_9df1M';
+
+    const client = window.supabase.createClient(
+      SERPULSE_URL,
+      SERPULSE_KEY
+    );
+
+    const statusBox = document.getElementById('status');
+
+    function showAdmin() {
+      document.getElementById('loginPanel').style.display = 'none';
+      document.getElementById('adminPanel').style.display = 'block';
+    }
+
+    function showLogin() {
+      document.getElementById('loginPanel').style.display = 'block';
+      document.getElementById('adminPanel').style.display = 'none';
+    }
+
+    document.getElementById('loginBtn').onclick = async function() {
+      statusBox.textContent = 'Logging in...';
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      const { error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        statusBox.textContent = error.message;
+      } else {
+        statusBox.textContent = 'Login successful.';
+        showAdmin();
+      }
+    };
+
+    document.getElementById('saveBtn').onclick = async function() {
+      const title = document.getElementById('title').value.trim();
+      const slugInput = document.getElementById('slug').value.trim();
+      const content = document.getElementById('content').value.trim();
+      const image_url = document.getElementById('image').value.trim();
+      const published = document.getElementById('published').checked;
+
+      if (!title || !content) {
+        statusBox.textContent = 'Please enter title and article content.';
+        return;
+      }
+
+      const slug = slugInput || title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+
+      statusBox.textContent = 'Saving article...';
+
+      const { error } = await client
+        .from('articles')
+        .insert([{
+          title,
+          slug,
+          content,
+          image_url: image_url || null,
+          published
+        }]);
+
+      if (error) {
+        statusBox.textContent = 'Error: ' + error.message;
+      } else {
+        statusBox.textContent = 'Article saved successfully!';
+        document.getElementById('title').value = '';
+        document.getElementById('slug').value = '';
+        document.getElementById('content').value = '';
+        document.getElementById('image').value = '';
+        document.getElementById('published').checked = false;
+      }
+    };
+
+    document.getElementById('logoutBtn').onclick = async function() {
+      await client.auth.signOut();
+      showLogin();
+      statusBox.textContent = 'Logged out.';
+    };
+
+    client.auth.getSession().then(({ data }) => {
+      if (data.session) showAdmin();
+    });
+  </script>
+
+</body>
+</html>
