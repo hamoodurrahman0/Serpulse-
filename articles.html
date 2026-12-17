@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO Articles | SerPulse</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;margin:0;background:#f5f7fa;color:#222}
+header{background:#101827;color:white;padding:20px}
+main{max-width:800px;margin:25px auto;padding:15px}
+article{background:white;padding:18px;margin:15px 0;border-radius:10px}
+a{color:#1675d1;text-decoration:none}
+</style>
+</head>
+<body>
+<header><h2>SerPulse</h2><a href="index.html">Home</a></header>
+<main>
+<h1>SEO Articles</h1>
+<div id="articles">Loading articles...</div>
+</main>
+<script>
+const URL = "https://uflgdjxxgewaxfrwnyxw.supabase.co";
+const KEY = "sb_publishable__23t2tWvnP6sMz1PXcbhpg_uT_9df1M";
+const db = supabase.createClient(URL, KEY);
+
+async function loadArticles(){
+const box = document.getElementById("articles");
+const slug = new URLSearchParams(location.search).get("slug");
+
+let query = db.from("articles").select("title,slug,content")
+.eq("published",true);
+
+if(slug) query = query.eq("slug",slug);
+
+const {data,error} = await query.order("created_at",{ascending:false});
+
+if(error){box.textContent="Unable to load articles.";return;}
+if(!data.length){box.textContent="No articles found.";return;}
+
+if(slug){
+box.innerHTML="";
+const h=document.createElement("h2");
+h.textContent=data[0].title;
+const p=document.createElement("p");
+p.style.whiteSpace="pre-wrap";
+p.textContent=data[0].content;
+box.append(h,p);
+}else{
+box.innerHTML="";
+data.forEach(item=>{
+const card=document.createElement("article");
+const h=document.createElement("h3");
+const a=document.createElement("a");
+a.href="articles.html?slug="+encodeURIComponent(item.slug);
+a.textContent=item.title;
+h.append(a);
+card.append(h);
+box.append(card);
+});
+}
+}
+loadArticles();
+</script>
+</body>
+</html>
