@@ -285,47 +285,7 @@ const serpulseClient = window.supabase.createClient(
   SERPULSE_KEY
 );
 </script>
-<section id="articles" style="max-width:1000px;margin:40px auto;padding:20px;color:white">
-  <h2>Latest Articles</h2>
-  <div id="articlesList">Loading articles...</div>
-</section>
 
-<script>
-(async function () {
-  const list = document.getElementById('articlesList');
-
-  const { data, error } = await serpulseClient
-    .from('articles')
-    .select('title, slug, content, image_url, created_at')
-    .eq('published', true)
-    .order('created_at', { ascending: false });
-
-  list.replaceChildren();
-
-  if (error) {
-    list.textContent = 'Could not load articles.';
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    list.textContent = 'No articles published yet.';
-    return;
-  }
-
-  data.forEach(article => {
-    const card = document.createElement('article');
-    card.style.cssText = 'background:#111a2b;padding:20px;margin:16px 0;border-radius:12px';
-
-    const heading = document.createElement('h3');
-    heading.textContent = article.title;
-
-    const paragraph = document.createElement('p');
-    paragraph.textContent = article.content;
-
-    card.append(heading, paragraph);
-    list.appendChild(card);
-  });
-})();
-</script>
+<p><a href="articles.html">View All Articles</a></p>
 </body>
 </html>
